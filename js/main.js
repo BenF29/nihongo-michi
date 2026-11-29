@@ -5,7 +5,7 @@ import { KANA, HIRAGANA_BASIC, KATAKANA_BASIC, splitKana } from './data/kana.js'
 import { KANJI } from './data/kanji.js';
 import { ENTRIES, lookup } from './dict.js';
 import * as S from './state.js';
-import { play, savedRun } from './lesson.js';
+import { play, savedRun, grammarSteps } from './lesson.js';
 import READINGS from './data/readings.js';
 import { renderList, renderReading } from './reader.js';
 import { renderClipList, renderClip } from './clips.js';
@@ -145,7 +145,7 @@ function skipDialog(u) {
 // ───── Reproductor (pantalla completa) ─────
 function viewPlayer(opts) {
   app.innerHTML = '<div id="player"></div>';
-  play($('#player'), { ...opts, onExit: () => go(opts.mode === 'review' ? '#/repaso' : '#/camino') });
+  play($('#player'), { ...opts, onExit: () => go(opts.mode !== 'lesson' && opts.mode !== 'test' ? '#/repaso' : '#/camino') });
 }
 
 // ───── Repaso ─────
@@ -157,8 +157,10 @@ function viewReview() {
   for (const [, w] of all) boxes[w.box <= 1 ? 0 : w.box <= 3 ? 1 : w.box <= 5 ? 2 : 3]++;
   const nextDue = all.filter(([, w]) => w.due > Date.now()).sort((a, b) => a[1].due - b[1].due)[0];
   const when = nextDue ? relTime(nextDue[1].due) : '';
+  const nGram = grammarSteps().length;
   app.innerHTML = shell('repaso', `<section class="page">
     <h1>復習 Repaso</h1>
+    <h2>Vocabulario</h2>
     <p class="lead">Repetición espaciada: cada palabra vuelve justo cuando estás por olvidarla. Si la recuerdas, el intervalo crece (1, 3, 7, 16, 35… días); si no, vuelve pronto.</p>
     <div class="card review-hero">
       ${due.length ? `<div><div class="big-n">${due.length}</div><div>palabra${due.length > 1 ? 's' : ''} para repasar</div></div><a class="btn primary big" href="#/repasar">Repasar ${Math.min(20, due.length)} ▸</a>`
@@ -168,6 +170,8 @@ function viewReview() {
     ${all.length ? `<div class="boxes">
       <div><b>${boxes[0]}</b><span>Nuevas</span></div><div><b>${boxes[1]}</b><span>Aprendiendo</span></div>
       <div><b>${boxes[2]}</b><span>Firmes</span></div><div><b>${boxes[3]}</b><span>Dominadas</span></div></div>` : ''}
+    ${nGram ? `<h2>Gramática</h2>
+    <div class="card review-hero"><div><div class="big-n">${Math.min(12, nGram)}</div><div>ejercicios al azar de las lecciones que terminaste</div></div><a class="btn primary big" href="#/repasar/gramatica">Repasar gramática ▸</a></div>` : ''}
   </section>`);
 }
 function relTime(t) {
@@ -326,6 +330,7 @@ function route() {
     }
     case 'prueba': { const u = UNITS.find(x => x.id === arg); return u ? viewPlayer({ mode: 'test', unit: u }) : go('#/camino'); }
     case 'repasar': {
+      if (arg === 'gramatica') return grammarSteps().length ? viewPlayer({ mode: 'grammar' }) : go('#/repaso');
       let ids = S.dueWords(20);
       if (arg === 'libre' || !ids.length) ids = [...S.knownWords()].filter(id => ENTRIES[id]).sort(() => Math.random() - 0.5).slice(0, 15);
       return ids.length ? viewPlayer({ mode: 'review', ids }) : go('#/repaso');

@@ -319,19 +319,20 @@ function buildTestQueue(unit) {
 }
 
 const GRAMMAR = ['fill', 'transform', 'error', 'build', 'answer'];
+// Ejercicios de gramática de las lecciones terminadas: sus pasos escritos
+export const grammarSteps = () => LESSONS.filter(l => S.lessonDone(l.id))
+  .flatMap(l => (STEPS[l.id] || []).filter(s => GRAMMAR.includes(s.t) && !s.kana).map(s => ({ s, l })));
+// shortcut: al azar, sin seguimiento de qué regla se olvida; si hace falta, guardar aciertos por lección
+const buildGrammarQueue = () => pick(grammarSteps(), 12)
+  .map(({ s, l }) => s.t === 'build' && LESSON_INDEX[l.id] >= U4 ? qWrite(s) : fromAuthored(s)).filter(Boolean);
+
 function buildReviewQueue(ids) {
   const pool = [...S.knownWords()].map(id => ENTRIES[id]).filter(Boolean);
   const big = pool.length >= 4 ? pool : [...pool, ...wordsUpTo(LESSONS.length - 1)];
   const gens = [qJpToEs, qEsToJp, qListenWord];
   const p = S.me();
-  // Gramática de lecciones hechas: un ejercicio cada 3 palabras, sacado al azar de sus pasos escritos
-  // shortcut: al azar, sin seguimiento de qué regla se olvida; si hace falta, guardar aciertos por lección
-  const done = LESSONS.filter(l => S.lessonDone(l.id));
-  const gram = pick(done.flatMap(l => (STEPS[l.id] || []).filter(s => GRAMMAR.includes(s.t) && !s.kana)
-    .map(s => s.t === 'build' && LESSON_INDEX[l.id] >= U4 ? qWrite(s) : fromAuthored(s))), Math.ceil(ids.length / 3));
   // Las alternativas se muestran solo después de pensar la respuesta, y se parecen a la correcta
   return ids.flatMap((id, i) => [
-    ...(i % 3 === 2 && gram.length ? [gram.pop()] : []),
     ...(p?.words[id]?.fresh ? [{ kind: 'wordCard', e: ENTRIES[id] }] : []),
     // segundos para elegir una vez vistas las alternativas: leer cuatro opciones en kana toma más que en español
     p?.words[id]?.box >= 3 && i % 2 === 0 ? qWriteWord(ENTRIES[id], id) : { ...gens[i % 3](ENTRIES[id], big, id, true), think: true, secs: gens[i % 3] === qEsToJp ? 6 : 4 }]);
@@ -360,6 +361,7 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
   if (saved) queue = saved.order.map(k => saved.items[k]);
   else if (mode === 'lesson') queue = buildLessonQueue(lesson);
   else if (mode === 'test') queue = buildTestQueue(unit);
+  else if (mode === 'grammar') queue = buildGrammarQueue();
   else queue = buildReviewQueue(ids);
   const parts = saved ? saved.parts : queue.parts || [];
 
@@ -527,7 +529,7 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
       S.addXP(st.xp); sfx('done');
       html = `<div class="done"><h2>Repaso terminado</h2>
         <p class="muted">${acc}% de memoria · +${st.xp} XP</p>
-        <p class="muted">Las que fallaste volverán pronto; las que acertaste, en unos días.</p>${missed}`;
+        ${mode === 'review' ? '<p class="muted">Las que fallaste volverán pronto; las que acertaste, en unos días.</p>' : ''}${missed}`;
     }
     root.innerHTML = `<div class="player"><main class="pbody enter">${html}<button class="btn primary wide fin">${t('p.next')}</button></div></main></div>`;
     $('.fin', root).onclick = onExit;
