@@ -1,6 +1,7 @@
-// Clips: frases cortas de anime y de japonés real en un video de YouTube. Se escucha, se responde y recién después se ve el texto.
+// Clips: preguntas de 聴解 (JLPT N5) en simulacros de YouTube. Se escucha, se responde y recién después se ve el guión.
 
 import CLIPS from './data/clips.js';
+import { MONDAI } from './data/exam/index.js';
 import { LESSONS, LESSON_INDEX } from './data/curriculum.js';
 import * as S from './state.js';
 import { coverage, qHTML } from './reader.js';
@@ -16,20 +17,22 @@ const ytApi = () => api ||= new Promise((res, rej) => {
   document.head.append(s);
 });
 
-const sorted = () => [...CLIPS].sort((a, b) => (LESSON_INDEX[a.after] ?? 99) - (LESSON_INDEX[b.after] ?? 99));
+const sorted = () => [...CLIPS].sort((a, b) => a.part - b.part);   // sort es estable: dentro de cada parte, el orden del archivo
+const partOf = c => MONDAI['chokai' + c.part];
 
 export function renderClipList(root) {
   root.innerHTML = `<section class="page">
     <h1>映 ${t('nav.clips')}</h1>
-    <p class="lead">Frases cortas de anime y de japonés real, en videos de YouTube de sus propios canales. Escucha, responde y recién después mira el texto. El porcentaje indica cuántas palabras de la frase ya conoces.</p>
-    <div class="rgrid">${sorted().map(card).join('')}</div>
+    <p class="lead">Preguntas de comprensión auditiva del JLPT N5, de simulacros publicados en YouTube. Escucha, responde y recién después mira el guión. El porcentaje indica cuántas palabras ya conoces.</p>
+    ${[1, 2, 3, 4].map(n => CLIPS.some(c => c.part === n) ? `<h2><span lang="ja">問題${n} ${partOf({ part: n }).name}</span> · ${partOf({ part: n }).es}</h2>
+    <div class="rgrid">${sorted().filter(c => c.part === n).map(card).join('')}</div>` : '').join('')}
   </section>`;
 }
 
 function card(c) {
   const cov = coverage(c), done = S.me()?.readings[c.id];
   return `<a class="rcard ${cov.pct >= 90 ? 'easy' : cov.pct >= 75 ? 'mid' : 'hard'}" href="#/clip/${c.id}">
-    <div class="rc-top"><span class="rc-topic" lang="ja">${esc(c.src)}</span>${done ? `<span class="tag ok">✓ ${done.best}/${done.total}</span>` : ''}</div>
+    <div class="rc-top"><span class="rc-topic" lang="ja">${esc(c.src)} · ${c.no}番</span>${done ? `<span class="tag ok">✓ ${done.best}/${done.total}</span>` : ''}</div>
     <div class="rc-title">${esc(c.es)}</div>
     <div class="meter" title="Palabras que conoces"><i style="width:${cov.pct}%"></i></div>
     <div class="rc-foot"><span>${cov.pct}% conocidas</span><span>${Math.round(c.to - c.from)} s</span></div>
@@ -43,22 +46,23 @@ export function renderClip(root, id) {
   const cov = coverage(c);
   root.innerHTML = `<section class="page reader">
     <a class="back" href="#/clips">← Clips</a>
-    <div class="r-head"><span class="muted" lang="ja">${esc(c.src)}</span><h1>${esc(c.es)}</h1></div>
+    <div class="r-head"><span class="muted" lang="ja">${esc(c.src)} · 問題${c.part} ${c.no}番</span><h1>${esc(c.es)}</h1></div>
+    <p class="muted"><span lang="ja">${esc(partOf(c).name)}</span>: ${esc(partOf(c).ins_es)}</p>
     <div class="clip-video"><div id="yt"></div></div>
     <div class="r-tools"><button class="btn primary" id="clipPlay" disabled>▶ Reproducir</button></div>
     <div class="cov"><div class="meter"><i style="width:${cov.pct}%"></i></div><span>Conoces el <b>${cov.pct}%</b> de las palabras</span></div>
     <section class="questions">
       <h2>${t('r.questions')}</h2>
-      <p class="muted small">Responde a partir de lo que escuchaste. El texto aparece al terminar.</p>
+      <p class="muted small">Responde a partir de lo que escuchaste. El guión aparece al terminar.</p>
       ${c.questions.map(qHTML).join('')}
       <div class="qscore hidden"></div>
     </section>
     <article class="text marknew showtr veiled">
-      <div class="veil"><p>El texto está oculto para practicar la escucha.</p><button class="btn sm" id="reveal">Mostrar texto</button></div>
-      <p>${c.paras.flat().map(([j, es]) => `<span class="sent"><span class="sj">${jp(j, { mark: 'known' })}</span><span class="str">${rich(es)}</span></span>`).join('')}</p>
+      <div class="veil"><p>El guión está oculto para practicar la escucha.</p><button class="btn sm" id="reveal">Mostrar guión</button></div>
+      <p>${c.paras.flat().map(([j, es, who], g) => `<span class="sent" data-g="${g}"><span class="sj">${who ? `<span class="who" lang="ja">${esc(who)}：</span>` : ''}${jp(j, { mark: 'known' })}</span><span class="str">${rich(es)}</span></span>`).join('')}</p>
       ${c.note ? `<p class="clip-note">${rich(c.note)}</p>` : ''}
     </article>
-    <p class="muted small"><a href="https://www.youtube.com/watch?v=${c.yt}&t=${Math.floor(c.from)}s" target="_blank" rel="noopener">Ver el episodio en YouTube ↗</a></p>
+    <p class="muted small"><a href="https://www.youtube.com/watch?v=${c.yt}&t=${Math.floor(c.from)}s" target="_blank" rel="noopener">Ver el video en YouTube ↗</a></p>
   </section>`;
 
   // ── Video: solo suena el tramo from–to ──
@@ -107,6 +111,7 @@ export function renderClip(root, id) {
       $$('.ro', box).forEach(o => { o.disabled = true; if (+o.dataset.v === q.a) o.classList.add('right'); else if (o.classList.contains('sel')) o.classList.add('wrong'); });
       check.remove();
       $('.rfb', box).innerHTML = `<b>${ok ? '✓ ¡Correcto!' : '✗ No es correcto.'}</b> ${rich(q.why || '')}`;
+      [].concat(q.ev ?? []).forEach(g => $(`.sent[data-g="${g}"]`, text)?.classList.add('ev'));
       if (results.every(x => x !== null)) finish();
     };
   });
@@ -122,8 +127,8 @@ export function renderClip(root, id) {
     const box = $('.qscore', root);
     box.classList.remove('hidden');
     box.innerHTML = `<h3>${score} de ${results.length} correctas · +${score * 10 + 10} XP</h3>
-      <p>Ahora lee el texto y vuelve a escuchar el clip.</p>
-      <div class="row center"><button class="btn ghost" id="retry">${t('prev.again')}</button>${next ? `<a class="btn primary" href="#/clip/${next.id}">Siguiente clip →</a>` : ''}</div>`;
+      <p>Ahora lee el guión (la parte clave está resaltada) y vuelve a escuchar.</p>
+      <div class="row center"><button class="btn ghost" id="retry">${t('prev.again')}</button>${next ? `<a class="btn primary" href="#/clip/${next.id}">Siguiente pregunta →</a>` : ''}</div>`;
     $('#retry', box).onclick = () => { renderClip(root, id); scrollTo(0, 0); };
   }
 }
