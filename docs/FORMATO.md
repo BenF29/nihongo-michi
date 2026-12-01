@@ -170,31 +170,36 @@ export default [
 
 ## Clips (`js/data/clips.js`)
 
-Frases cortas (5–20 s) de anime o de japonés real que se reproducen desde un video de YouTube incrustado. Un clip tiene la forma de una lectura más el video:
+Preguntas de 聴解 (JLPT N5) tomadas de simulacros publicados en YouTube. Cada pregunta es un clip: se reproduce desde el video incrustado solo la primera vez que suena, el video queda a la vista (sus dibujos o alternativas escritas hacen de hoja del examen) y después se muestra el guión. Un clip tiene la forma de una lectura más el video:
 
 ```js
-{ id: 'c01', yt: '-dUOzVp6-Y0', from: 603.3, to: 617.9, src: 'ワンパンマン #01', after: 'u8l1',
-  es: 'En la caja del supermercado',
-  paras: [[ ['四百八十二|よんひゃくはちじゅうに=百 円 です 。', 'Son 482 yenes.'], /* … */ ]],
-  questions: [{ t: 'mc', q: '¿Cuánto cuesta la compra?', opts: ['428 yenes', '482 yenes', '382 yenes'], a: 1, why: '…' }],
-  note: 'opcional: lo casual o lo que el camino aún no enseña (admite {japonés} y **negrita**)' }
+{ id: 'jz1-1-1', yt: 'dyZNaytL0yo', from: 26.9, to: 77.6, src: 'JLPTゼミ 模試1', part: 1, no: 1, after: 'u15l3',
+  es: 'Cuándo entregar el formulario',
+  paras: [[
+    ['アパート の 入り口=入口 で 、 …', 'En la entrada de un edificio…'],        // narración: sin hablante
+    ['山田 さん 、 この 紙 に …', 'Señora Yamada, escriba…', '男'],             // 男, 女 o el número de la alternativa
+  ]],
+  questions: [{ t: 'mc', qjp: '女 の 人 は いつ 紙 を 出します=出す か 。', q: '¿Cuándo entrega el papel la mujer?',
+    opts: ['月曜日 の 朝', '月曜日 の 午後', '火曜日 の 午後', '火曜日 の 朝'], a: 2, ev: [6, 7], why: '…' }],
+  note: 'opcional: un punto de gramática (admite {japonés} y **negrita**)' }
 ```
 
-- `yt`: id del video. `from` / `to`: segundos (con decimales) del tramo que suena. `src`: serie y episodio.
-- Solo videos que tengan **subtítulos en japonés hechos a mano** (no los generados automáticamente): el texto y los tiempos salen de ahí, no del oído de nadie. De preferencia, del canal oficial de la serie.
-- Solo videos con **una sola pista de audio**. Muchos clips de Netflix Anime traen doblajes: el reproductor incrustado elige la pista según el idioma del navegador (inglés, español…) y no permite cambiarla, así que el clip sonaría doblado. `tools/check-clips.mjs` lo detecta.
-- `from` = inicio de la primera línea − 0,3 s; `to` = fin de la última línea + 0,3 s (sin pisar la línea anterior ni la siguiente), con un mínimo de unos 2 s.
-- `questions`: solo `mc`, respondibles de oído; las alternativas en japonés son la misma palabra en formas distintas. La app no las baraja: varía la posición de la correcta.
+- `yt`: id del video. `src`: canal y número del simulacro. `part`: 問題 1–4 del 聴解 (課題理解, ポイント理解, 発話表現, 即時応答); la lista se agrupa por parte. `no`: número de la pregunta en el video. El id es `canal+simulacro-part-no`.
+- `from` = inicio del anuncio «N番» − 0,3 s; `to` = fin de la primera pasada (la pregunta repetida o la última alternativa) + 0,3 s, y siempre **antes** de que el video marque la respuesta o muestre el guión. Compruébalo mirando un cuadro del video en `to`.
+- El texto japonés sale del **guión que el canal muestra en pantalla** (o de sus subtítulos en japonés si salen del guión). La narración que solo se escucha puede tomarse de los subtítulos automáticos, corrigiendo solo lo que el guión deja claro; si hay duda, se omite. La respuesta es el 正解 del video, revisado contra el guión.
+- `questions`: una `mc` con la pregunta del examen. Alternativas escritas → el texto tokenizado; dibujos → `['1', '2', '3', '4']`; alternativas que solo se escuchan (partes 3 y 4) → `['1', '2', '3']`. La parte 4 no lleva `qjp`. `ev`: índices (globales, desde 0) de las líneas clave, que se resaltan al responder.
+- Solo videos con **una sola pista de audio** (con doblajes, el reproductor incrustado elige la pista según el idioma del navegador y no deja cambiarla). `tools/check-clips.mjs` lo detecta.
 - El texto se escribe como en las lecturas (kanji como en la vida real, números en kanji). Las palabras que el camino no enseña van a `vocab_extra.js`.
 
-Para bajar los subtítulos de un episodio (solo el texto, no el video) a `subs/`, que git ignora:
+Para trabajar un video, se baja a una carpeta que git no sigue, con los subtítulos (que dan los tiempos), y se leen cuadros con ffmpeg:
 
 ```sh
-yt-dlp --skip-download --write-subs --sub-langs ja --sub-format json3 -P subs -o "%(id)s" -- "https://www.youtube.com/watch?v=ID"
+yt-dlp -f "bv*[height<=720][ext=mp4]" --write-subs --write-auto-subs --sub-langs ja --sub-format json3 -P subs -o "%(id)s.%(ext)s" -- "https://www.youtube.com/watch?v=ID"
+ffmpeg -ss 125 -i subs/ID.mp4 -frames:v 1 cuadro.png
 node tools/check-clips.mjs   # ¿siguen en YouTube los videos y tienen una sola pista de audio?
 ```
 
-Cada evento del archivo trae `tStartMs`, `dDurationMs` y el texto, con ruido que hay que quitar: `(quien habla)`, `＜pensamientos＞`, `ーー` y efectos de sonido.
+Cada evento de los subtítulos trae `tStartMs`, `dDurationMs` y el texto. Pedir muchos videos seguidos a YouTube activa su control anti-bots por unas horas: conviene espaciar las descargas.
 
 ## Simulacro JLPT N5 (`js/data/exam/`)
 
