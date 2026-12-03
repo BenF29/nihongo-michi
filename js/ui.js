@@ -3,7 +3,7 @@
 import { tokenize, rubyParts, hasKanji, toRomaji, kanjiIn, ENTRIES, lookup, spoken, tokSay, romajiToHira } from './dict.js';
 export { spoken, romajiToHira };
 import { KANJI } from './data/kanji.js';
-import { LESSONS } from './data/curriculum.js';
+import { LESSONS, LESSON_INDEX } from './data/curriculum.js';
 import * as S from './state.js';
 import { speak } from './tts.js';
 
@@ -30,17 +30,29 @@ export function romajiOf(e, reading) {
   return toRomaji(reading || e.r, { particle: e.pos === 'prt' });
 }
 
-// ¿Mostrar furigana sobre este segmento de kanji?
-function wantRuby(seg) {
+// Lección que se está jugando (sus palabras nuevas también llevan furigana); main.js la limpia al navegar
+let playingLesson = null;
+export const setFuriLesson = l => { playingLesson = l; };
+const lessonWordIds = l => (l ? [...(l.words || []), ...(l.later || [])] : []).map(w => lookup(w)?.id);
+
+// Palabras con furigana en modo auto: las de la última lección terminada y las de la que se está jugando
+function furiWords() {
+  const done = Object.entries(S.me()?.lessons || {}).filter(([id, r]) => r.done && id in LESSON_INDEX);
+  // Empate de fecha (unidad saltada de golpe): gana la lección más avanzada
+  const last = done.sort(([a, x], [b, y]) => (x.at - y.at) || (LESSON_INDEX[a] - LESSON_INDEX[b])).at(-1);
+  return new Set([...lessonWordIds(last && LESSONS[LESSON_INDEX[last[0]]]), ...lessonWordIds(playingLesson)]);
+}
+
+// ¿Mostrar furigana sobre este segmento de kanji del token t?
+function wantRuby(seg, t) {
   const mode = S.settings().furigana;
   if (mode === 'always') return true;
   if (mode === 'never') return false;
-  const kk = S.knownKanji();
-  return kanjiIn(seg).some(k => !kk.has(k));
+  return !!t?.entry && furiWords().has(t.entry.id);
 }
 
 // Texto japonés tokenizado → HTML con palabras clicables
-//   ruby: función (segmento de kanji) → ¿mostrar furigana? (por defecto, según los ajustes)
+//   ruby: función (segmento de kanji, token) → ¿mostrar furigana? (por defecto, según los ajustes)
 //   under: token (tal cual se escribió) que va subrayado y sin furigana (preguntas de examen)
 //   blank: HTML para ＿, o función (n.º de hueco) → HTML
 export function jp(text, { cls = '', plain = false, mark = 'none', blank = '', ruby = wantRuby, under = '' } = {}) {
@@ -52,7 +64,7 @@ export function jp(text, { cls = '', plain = false, mark = 'none', blank = '', r
     if (t.punct) return `<span class="pu">${esc(t.surface)}</span>`;
     const ul = under && !underDone && t.raw === under;
     if (ul) underDone = true;
-    let inner = rubyParts(t.surface, t.reading).map(([s, rt]) => rt && !ul && ruby(s) ? `<ruby>${esc(s)}<rt>${esc(rt)}</rt></ruby>` : esc(s)).join('');
+    let inner = rubyParts(t.surface, t.reading).map(([s, rt]) => rt && !ul && ruby(s, t) ? `<ruby>${esc(s)}<rt>${esc(rt)}</rt></ruby>` : esc(s)).join('');
     if (ul) inner = `<u class="ul">${inner}</u>`;
     if (plain) return `<span class="wd">${inner}</span>`;
     const id = t.entry?.id || '';

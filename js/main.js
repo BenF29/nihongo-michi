@@ -11,7 +11,7 @@ import { renderList, renderReading } from './reader.js';
 import { renderClipList, renderClip } from './clips.js';
 import { renderExamHome, playExam } from './exam.js';
 import { ttsAvailable, hasJapaneseVoice } from './tts.js';
-import { esc, $, $$, jp, rich, toast, POS, closePop, WORD_LESSON } from './ui.js';
+import { esc, $, $$, jp, rich, toast, POS, closePop, WORD_LESSON, setFuriLesson } from './ui.js';
 import { t } from './uitext.js';
 
 const app = $('#app');
@@ -228,7 +228,7 @@ function viewProfile() {
     ${days.length ? `<div class="spark" title="XP por día">${days.map(d => `<i style="height:${Math.min(100, 10 + p.days[d])}%" title="${d}: ${p.days[d]} XP"></i>`).join('')}</div>` : ''}
     <h2>Ajustes</h2>
     <div class="settings card">
-      <label>Furigana (lectura sobre los kanji)<select data-set="furigana">${opt('furigana', 'auto', 'Solo en kanji que no he aprendido')}${opt('furigana', 'always', 'Siempre')}${opt('furigana', 'never', 'Nunca')}</select></label>
+      <label>Furigana (lectura sobre los kanji)<select data-set="furigana">${opt('furigana', 'auto', 'Solo en palabras de mi última lección')}${opt('furigana', 'always', 'Siempre')}${opt('furigana', 'never', 'Nunca')}</select></label>
       <label>Espacio entre palabras<select data-set="spacing">${opt('spacing', true, 'Sí (recomendado al principio)')}${opt('spacing', false, 'No (como en japonés real)')}</select></label>
       <label>Romaji en el diccionario<select data-set="romaji">${opt('romaji', true, 'Mostrar')}${opt('romaji', false, 'Ocultar')}</select></label>
       <label>Sonido y voz<select data-set="sound">${opt('sound', true, 'Activado')}${opt('sound', false, 'Desactivado')}</select></label>
@@ -287,7 +287,7 @@ function viewMethod() {
     <h3>Lectura con 95–98 % de palabras conocidas</h3>
     <p>La comprensión cómoda de un texto se asocia a conocer alrededor del 98 % de sus palabras (Hu y Nation, 2000), aunque estudios posteriores muestran una curva más que un umbral exacto (Schmitt, Jiang y Grabe, 2011). Cada lectura te muestra qué porcentaje ya conoces y te recomienda las que están en tu zona; las palabras nuevas quedan subrayadas y puedes añadirlas a tu repaso.</p>
     <h3>Siempre puedes consultar</h3>
-    <p>Todas las palabras japonesas son clicables: significado, lectura, forma del verbo y kanji que la componen. La furigana aparece solo sobre los kanji que aún no aprendes, para que poco a poco leas sin ayuda.</p>
+    <p>Todas las palabras japonesas son clicables: significado, lectura, forma del verbo y kanji que la componen. La furigana aparece solo en las palabras de tu última lección; en las demás, toca la palabra para ver su lectura.</p>
     <h3>Todo el JLPT N5</h3>
     <p>El camino cubre el vocabulario (unas 800 palabras), los kanji y la gramática del Examen de Aptitud en Japonés, nivel N5. La sección <b>Examen</b> tiene un simulacro con el formato real: <span lang="ja">文字・語彙</span>, <span lang="ja">文法・読解</span> y <span lang="ja">聴解</span>, con el tiempo de cada sección y sin feedback hasta el final, porque practicar con el formato del examen reduce la sorpresa el día de la prueba. Al terminar ves un puntaje estimado en la escala del JLPT y qué lecciones repasar según lo que fallaste.</p>
     <h3>Saltar lo que ya sabes</h3>
@@ -314,6 +314,7 @@ function viewMethod() {
 export function go(h) { if (location.hash === h) route(); else location.hash = h; }
 function route() {
   closePop();
+  setFuriLesson(null);
   document.querySelectorAll('.modal').forEach(m => m.remove());
   const [, view, arg, opt] = (location.hash || '#/camino').split('/');
   if (!S.me() && view !== 'perfiles') return go('#/perfiles');

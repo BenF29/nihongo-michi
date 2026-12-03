@@ -13,7 +13,7 @@ import { ENTRIES, lookup, tokenize, toRomaji, normRomaji, toHira, isKana, sayWor
 import * as S from './state.js';
 import READINGS from './data/readings.js';
 import { speak, stopSpeaking } from './tts.js';
-import { esc, diffHtml, $, $$, shuffle, pick, hasJp, jp, rich, audioBtn, sayBtn, spoken, sfx, POS, romajiOf, closePop, esHint } from './ui.js';
+import { esc, diffHtml, $, $$, shuffle, pick, hasJp, jp, rich, audioBtn, sayBtn, spoken, sfx, POS, romajiOf, closePop, esHint, setFuriLesson } from './ui.js';
 import { t } from './uitext.js';
 
 // Enunciado de una pregunta: '@clave' usa una plantilla de uitext.js (pasa a japonés con el avance)
@@ -354,6 +354,7 @@ function fingerprint(mode, lesson, unit) {
 }
 
 export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
+  setFuriLesson(mode === 'lesson' ? lesson : null);
   const rid = runId(mode, lesson, unit);
   if (rid && fresh) S.clearRun(rid);
   const saved = rid && !fresh ? savedRun(mode, lesson, unit) : null;
