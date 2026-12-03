@@ -32,7 +32,8 @@ function add(text, voice = null, reading = null) {
   const key = audioKey(text, voice);
   if (!items.has(key)) items.set(key, { key, text, voice, reading });
 }
-const expected = toks => toks.filter(t => !t.punct && !t.blank).map(t => t.raw?.includes('|') ? t.reading
+// Con la puntuación: si se sintetiza desde la kana, sin ella el motor no hace ninguna pausa
+const expected = toks => toks.filter(t => !t.blank).map(t => t.punct ? t.surface : t.raw?.includes('|') ? t.reading
   : t.entry?.pos === 'prt' && PRT[t.surface] ? PRT[t.surface] : (t.reading || t.surface)).join('');
 function addJp(text, voice = null) {
   const toks = tokenize(text);
@@ -76,13 +77,27 @@ console.log(`${all.length} textos (${all.filter(i => i.voice === 'm').length} co
 if (process.argv.includes('--list')) process.exit(0);
 
 // ───── Síntesis ─────
-const norm = s => toRomaji(toHira(s.replace(/['/_、。？！「」]/g, ''))).replace(/ou/g, 'oo').replace(/ei/g, 'ee')
+const norm = s => toRomaji(toHira(s.replace(/['/_、。？！「」…]/g, ''))).replace(/ou/g, 'oo').replace(/ei/g, 'ee')
   .replace(/konnichiha/g, 'konnichiwa').replace(/konbanha/g, 'konbanwa').replace(/[^a-z]/g, '');
 async function query(text, speaker) {
   const r = await fetch(`${ENGINE}/audio_query?speaker=${speaker}&text=${encodeURIComponent(text)}`, { method: 'POST' });
   if (!r.ok) throw new Error(`audio_query ${r.status}: ${text}`);
   return r.json();
 }
+// El motor pausa igual en 、 que en 。 (~0,37 s): fin de oración más largo que una coma, y nunca menos que el mínimo
+const PAUSE = { comma: 0.45, stop: 0.75 };
+function setPauses(q, text) {
+  // Grupos de signos entre palabras, en orden: el motor pone una pausa por grupo (los de los bordes no suenan)
+  const groups = text.replace(/^[^぀-ヿ一-龯ａ-ｚＡ-Ｚ０-９\w]+|[^぀-ヿ一-龯ａ-ｚＡ-Ｚ０-９\w]+$/g, '').match(/[、。？！…「」]+/g) || [];
+  const pauses = q.accent_phrases.filter(p => p.pause_mora);
+  if (pauses.length !== groups.length) pauseMismatch.push(text);
+  pauses.forEach((p, i) => {
+    const stop = groups.length === pauses.length && /[。？！]/.test(groups[i]);
+    p.pause_mora.vowel_length = Math.max(p.pause_mora.vowel_length, stop ? PAUSE.stop : PAUSE.comma);
+  });
+}
+const pauseMismatch = [];
+
 async function synth(item) {
   const speaker = SPEAKER[item.voice];
   // 1) texto original  2) lectura en hiragana  3) lectura en katakana (ハ nunca se lee como la partícula わ)
@@ -98,6 +113,7 @@ async function synth(item) {
   }
   // sin alargar vocales: いえ y いいえ tienen que sonar distintos
   Object.assign(q, { speedScale: 0.95, prePhonemeLength: 0.08, postPhonemeLength: 0.15 });
+  setPauses(q, item.text);
   const r = await fetch(`${ENGINE}/synthesis?speaker=${speaker}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q) });
   if (!r.ok) throw new Error(`synthesis ${r.status}: ${item.text}`);
   const wav = join(tmpdir(), `michi-${item.key}.wav`);
@@ -119,6 +135,14 @@ if (process.argv.includes('--recheck')) {
   }
   console.log(`${n} audios a regenerar por lectura distinta`);
 }
+// --redo <regex>: vuelve a generar los audios cuyo texto calza (p. ej. --redo '.[、。？！…「」].' tras cambiar las pausas)
+const redo = process.argv.indexOf('--redo');
+if (redo > 0) {
+  const re = new RegExp(process.argv[redo + 1]);
+  const hit = all.filter(i => re.test(i.text) && existsSync(join(OUT, i.key + '.mp3')));
+  hit.forEach(i => unlinkSync(join(OUT, i.key + '.mp3')));
+  console.log(`${hit.length} audios a regenerar por --redo`);
+}
 const todo = all.filter(i => !existsSync(join(OUT, i.key + '.mp3')));
 console.log(`${todo.length} por generar`);
 const mismatches = [];
@@ -138,4 +162,5 @@ for (const f of readdirSync(OUT)) if (f.endsWith('.mp3') && !keys.has(f.slice(0,
 const present = all.filter(i => existsSync(join(OUT, i.key + '.mp3'))).map(i => i.key).sort();
 writeFileSync(join(OUT, 'index.json'), JSON.stringify(present));
 console.log(`✓ ${present.length} audios en audio/ · ${fixedN} leídos desde kana por lectura distinta`);
+if (pauseMismatch.length) console.log(`Pausas sin poder distinguir 、 de 。 (${pauseMismatch.length}):\n` + pauseMismatch.join('\n'));
 if (mismatches.length) console.log(`Lecturas que no se pudieron verificar (${mismatches.length}):\n` + mismatches.join('\n'));
