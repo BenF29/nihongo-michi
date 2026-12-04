@@ -94,7 +94,7 @@ export function renderReading(root, id) {
       ${listen ? '' : `<button class="btn sm ghost" id="playAll">▶ ${t('r.listen')}</button>`}
       <label class="sw"><input type="checkbox" id="trT"> Traducción</label>
       <label class="sw"><input type="checkbox" id="newT" checked> Resaltar palabras nuevas</label>
-      <select id="furi" aria-label="Furigana"><option value="auto">Furigana: última lección</option><option value="always">Furigana: siempre</option><option value="never">Furigana: nunca</option></select>
+      <select id="furi" aria-label="Furigana"><option value="auto">Furigana: nuevas y última lección</option><option value="always">Furigana: siempre</option><option value="never">Furigana: nunca</option></select>
     </div>
     <div class="cov"><div class="meter"><i style="width:${c.pct}%"></i></div><span>Conoces el <b>${c.pct}%</b> de las palabras${c.unknown.length ? ` · ${c.unknown.length} nuevas (subrayadas)` : ''}</span></div>
     <article class="text marknew${listen ? ' veiled' : ''}">

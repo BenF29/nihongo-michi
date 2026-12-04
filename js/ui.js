@@ -35,7 +35,7 @@ let playingLesson = null;
 export const setFuriLesson = l => { playingLesson = l; };
 const lessonWordIds = l => (l ? [...(l.words || []), ...(l.later || [])] : []).map(w => lookup(w)?.id);
 
-// Palabras con furigana en modo auto: las de la última lección terminada y las de la que se está jugando
+// Palabras con furigana en modo auto (además de las desconocidas): las de la última lección terminada y las de la que se está jugando
 function furiWords() {
   const done = Object.entries(S.me()?.lessons || {}).filter(([id, r]) => r.done && id in LESSON_INDEX);
   // Empate de fecha (unidad saltada de golpe): gana la lección más avanzada
@@ -48,7 +48,7 @@ function wantRuby(seg, t) {
   const mode = S.settings().furigana;
   if (mode === 'always') return true;
   if (mode === 'never') return false;
-  return !!t?.entry && furiWords().has(t.entry.id);
+  return !t?.entry || !S.isKnown(t.entry.id) || furiWords().has(t.entry.id);
 }
 
 // Texto japonés tokenizado → HTML con palabras clicables
