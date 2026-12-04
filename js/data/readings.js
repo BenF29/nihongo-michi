@@ -211,7 +211,7 @@ export default [
     questions: [
       { t: 'mc', q: '¿Cuántas personas hay en la familia?', qjp: '家族 は 何|なん=なん 人|にん=にん です か 。', opts: ['Cinco', 'Cuatro', 'Seis'], a: 0, why: '「家族は五人です」: 人 se lee にん al contar personas desde tres.', ev: 0 },
       { t: 'mc', q: '¿Cuántos hijos tienen los padres?', opts: ['Tres', 'Dos', 'Uno'], a: 0, why: 'Los hijos son 兄, 妹 y el narrador (わたし): tres.', ev: 1 },
-      { t: 'tf', q: 'La mamá es profesora de primaria.', qjp: 'お母さん は しょうがっこう の 先生 です か 。', a: true, why: '「母はしょうがっこうの先生です」. Para tu propia mamá se dice 母; para la de otros, お母さん.', ev: 4 },
+      { t: 'tf', q: 'La mamá es profesora de primaria.', qjp: 'お母さん は しょうがっこう の 先生 です 。', a: true, why: '「母はしょうがっこうの先生です」. Para tu propia mamá se dice 母; para la de otros, お母さん.', ev: 4 },
       { t: 'mc', q: '¿Dónde estudia el hermano mayor?', qjp: 'お兄さん は どこ の 大学 の 学生 です か 。', opts: ['En una universidad de Osaka', 'En una universidad de Tokio', 'En una escuela primaria'], a: 0, why: '「兄は大阪の大学の学生です」.', ev: 7 },
       { t: 'tf', q: 'La hermana menor tiene diez años y le gustan los gatos.', a: true, why: '「妹は十さいです」 y 「ねこがとても好きです」. Ojo: 十歳 se lee じゅっさい.', ev: [8, 9] },
       { t: 'text', q: '¿Cómo describe el narrador a su familia? (una palabra en japonés)', qjp: 'わたし の 家族 は どんな 家族 です か 。', accept: ['にぎやか', 'にぎやかです', 'にぎやか です', 'とてもにぎやか'], why: '「わたしの家族はとてもにぎやかです」: にぎやか = animada, bulliciosa.', ev: 11 },
@@ -234,11 +234,11 @@ export default [
       ['兄 の 部屋 は きれい じゃありません 。', 'La pieza de mi hermano no está limpia.'],                      // 10
     ]],
     questions: [
-      { t: 'tf', q: 'La pieza es grande.', qjp: '部屋 は 大きい です か 。', a: false, why: '「あまり大きくないです」: あまり + negativo = "no muy". Es pequeña, pero limpia.', ev: 1 },
+      { t: 'tf', q: 'La pieza es grande.', qjp: '部屋 は 大きい です 。', a: false, why: '「あまり大きくないです」: あまり + negativo = "no muy". Es pequeña, pero limpia.', ev: 1 },
       { t: 'mc', q: '¿Qué hay sobre el escritorio?', qjp: '机 の 上 に 何|なに が あります=ある か 。', opts: ['Un computador', 'Un gato', 'Libros'], a: 0, why: '「机の上にパソコンがあります」: 上 = sobre, encima.', ev: 3 },
       { t: 'mc', q: '¿Dónde está el gato?', qjp: 'ねこ は どこ に います=いる か 。', opts: ['Debajo de la silla', 'Sobre la cama', 'Al lado de la televisión'], a: 0, why: '「いすの下にねこがいます」. Para animales se usa います, no あります.', ev: 4 },
       { t: 'mc', q: '¿Qué hay a la derecha de la cama?', qjp: 'ベッド の 右 に 何|なに が あります=ある か 。', opts: ['Muchos libros', 'Una televisión', 'Un escritorio'], a: 0, why: '「ベッドの右にほんがたくさんあります」. La televisión está a la izquierda (左).', ev: [6, 8] },
-      { t: 'tf', q: 'La pieza del hermano mayor está desordenada (no limpia).', qjp: '兄 の 部屋 は きれい です か 。', a: true, why: '「兄の部屋はきれいじゃありません」: no está limpia.', ev: 10 },
+      { t: 'tf', q: 'La pieza del hermano mayor está desordenada (no limpia).', qjp: '兄 の 部屋 は きれい じゃありません 。', a: true, why: '「兄の部屋はきれいじゃありません」: no está limpia.', ev: 10 },
       { t: 'text', q: '¿Cómo se llama el gato? (escribe en katakana)', qjp: 'ねこ の 名前 は 何|なん=なん です か 。', accept: ['ミケ'], why: '「ねこの名前はミケです」. ミケ es un nombre típico de gato en Japón.', ev: 5 },
     ],
   },
@@ -261,7 +261,7 @@ export default [
     questions: [
       { t: 'mc', q: '¿Cómo viajaron a Kioto?', qjp: '何|なに で 京都 へ 行きました=行く か 。', opts: ['En shinkansen', 'En auto', 'En avión'], a: 0, why: '「しんかんせんで行きました」: で marca el medio. しんかんせん = tren bala.', ev: 1 },
       { t: 'mc', q: '¿Cómo estuvo el clima?', qjp: '天気 は どう でした=です:pasado か 。', opts: ['Bueno, pero muy caluroso', 'Frío y lluvioso', 'Malo'], a: 0, why: '「天気はよかったです。でも、とても暑かったです」. よかった es el pasado irregular de いい.', ev: [4, 5] },
-      { t: 'tf', q: 'La comida era barata.', qjp: '食べ物 は 安かった=安い です か 。', a: false, why: '「おいしかったですが、少し高かったです」: rica pero un poco cara.', ev: 7 },
+      { t: 'tf', q: 'La comida era barata.', qjp: '食べ物 は 安かった=安い です 。', a: false, why: '「おいしかったですが、少し高かったです」: rica pero un poco cara.', ev: 7 },
       { t: 'mc', q: '¿Cómo son los templos de Kioto según el texto?', opts: ['Antiguos y famosos', 'Nuevos y pequeños', 'Ruidosos'], a: 0, why: '「古くて、とても有名です」: 古くて = son antiguos y….', ev: 3 },
       { t: 'text', q: '¿Cómo estaba el parque? (escribe el adjetivo en japonés)', qjp: 'こうえん は どう でした=です:pasado か 。', accept: ['しずか', '静か', 'しずかでした', '静かでした', 'しずか でした', '静か でした'], why: '「こうえんは静かでした」: 静か = tranquilo (adjetivo な, pasado con でした).', ev: 9 },
       { t: 'tf', q: 'El viaje fue entretenido.', a: true, why: '「旅行はとても楽しかったです」: 楽しかった es el pasado de 楽しい.', ev: 10 },
@@ -285,7 +285,7 @@ export default [
     ]],
     questions: [
       { t: 'mc', q: '¿Dónde está el café?', qjp: 'カフェ は どこ に あります=ある か 。', opts: ['Cerca de la estación, al lado del banco', 'Dentro de la estación', 'Lejos del barrio'], a: 0, why: '「えきの近くにあります」 y 「ぎんこうのとなりです」.', ev: [1, 2] },
-      { t: 'tf', q: 'El café es ruidoso.', qjp: 'カフェ の 中 は 賑やか です か 。', a: false, why: '「カフェの中は静かです」: es tranquilo (lo contrario de にぎやか).', ev: 3 },
+      { t: 'tf', q: 'El café es ruidoso.', qjp: 'カフェ の 中 は 賑やか です 。', a: false, why: '「カフェの中は静かです」: es tranquilo (lo contrario de にぎやか).', ev: 3 },
       { t: 'mc', q: '¿Cuánto cuesta un café?', qjp: 'コーヒー は いくら です か 。', opts: ['300 yenes', '3.000 yenes', '100 yenes'], a: 0, why: '「三百円です」: 三百 se lee さんびゃく.', ev: 4 },
       { t: 'mc', q: '¿Qué hace el narrador a veces en el café?', opts: ['Lee libros los sábados', 'Trabaja los domingos', 'Estudia todos los días'], a: 0, why: '「ときどき土曜日にここでほんを読みます」: ときどき = a veces.', ev: 7 },
       { t: 'mc', q: '¿Qué hay delante del café?', qjp: 'カフェ の 前 に 何|なに が あります=ある か 。', opts: ['Un árbol grande con un perro debajo', 'Un banco', 'Una estación'], a: 0, why: '「カフェの前に大きい木があります」 y 「木の下にいぬがいます」.', ev: [8, 9] },
@@ -317,7 +317,7 @@ export default [
     questions: [
       { t: 'mc', q: '¿Cómo estuvo el tiempo el domingo?', qjp: '日曜日 の 天気 は どう でした=です:pasado か 。', opts: ['Llovió desde la mañana', 'Hizo mucho calor', 'Nevó en la noche'], a: 0, why: '「あさから雨がふっていました」: ふっていました = estaba lloviendo.', ev: [0, 1] },
       { t: 'mc', q: '¿Qué hizo en la mañana?', qjp: '午前 は 何|なに を しました=する か 。', opts: ['Leyó un libro e hizo la tarea', 'Fue al parque', 'Compró una torta'], a: 0, why: '「ほんを読んで、しゅくだいをしました」: la forma て une acciones en secuencia.', ev: 4 },
-      { t: 'tf', q: 'Yui preparó la torta ella misma.', qjp: 'ゆい さん は ケーキ を 作りました=作る か 。', a: false, why: '「ケーキを買って来ました」: la compró y la trajo (買って来る = comprar y venir con algo).', ev: 6 },
+      { t: 'tf', q: 'Yui preparó la torta ella misma.', qjp: 'ゆい さん は ケーキ を 作りました=作る 。', a: false, why: '「ケーキを買って来ました」: la compró y la trajo (買って来る = comprar y venir con algo).', ev: 6 },
       { t: 'mc', q: '¿Qué noticia le dio Yui?', opts: ['Que se casa el próximo mes', 'Que se cambia de casa', 'Que viaja a Japón'], a: 0, why: '「来月けっこんします」: 来月 = el próximo mes.', ev: 8 },
       { t: 'tf', q: 'El narrador ya sabía la noticia.', a: false, why: '「ぜんぜん知りませんでした」: no tenía idea (ぜんぜん + negativo = para nada).', ev: 9 },
       { t: 'mc', q: '¿Cómo es el novio de Yui según la foto y la conversación?', qjp: '彼 は どんな 人 です か 。', opts: ['Alto y amable', 'Pequeño y serio', 'Famoso y ocupado'], a: 0, why: '「大きくて、やさしい人です」: 大きくて = es grande y….', ev: 11 },
@@ -344,7 +344,7 @@ export default [
     questions: [
       { t: 'mc', q: '¿Adónde irá Ken en las vacaciones?', qjp: 'ケン は 夏休み に どこ へ 行きます=行く か 。', opts: ['A Okinawa con su familia', 'A Tokio con Yui', 'A ninguna parte'], a: 0, why: '「ぼくは家族と沖縄へ行くよ」: 行く es la forma casual de 行きます.', ev: 2 },
       { t: 'mc', q: '¿Qué quiere hacer Ken allá?', opts: ['Nadar en el mar', 'Trabajar', 'Comprar ropa'], a: 0, why: '「海で泳ぎたい」: 〜たい = quiero….', ev: 4 },
-      { t: 'tf', q: 'Yui sabe nadar.', qjp: 'ゆい は 泳げます=泳ぐ か 。', a: false, why: '「わたしは泳げない」: 泳げない = no puedo nadar.', ev: 5 },
+      { t: 'tf', q: 'Yui sabe nadar.', qjp: 'ゆい は 泳げます=泳ぐ 。', a: false, why: '「わたしは泳げない」: 泳げない = no puedo nadar.', ev: 5 },
       { t: 'mc', q: '¿Qué hará Yui en las vacaciones?', opts: ['Trabajar medio tiempo en Tokio', 'Ir a Okinawa', 'Aprender a nadar con Ken'], a: 0, why: '「東京でアルバイトをする」. Rechazó la ayuda de Ken con 「ううん、大丈夫」.', ev: [7, 8] },
       { t: 'mc', q: '¿Por qué en este texto se usa うん, 行く y 泳ぎたい en vez de はい, 行きます y 泳ぎたいです?', opts: ['Porque son amigos y hablan en registro casual', 'Porque están enojados', 'Porque hablan con un profesor'], a: 0, why: 'Entre amigos se usa la forma casual (forma diccionario, うん/ううん, sin です).', ev: [4, 10] },
       { t: 'text', q: '¿Qué tipo de souvenir quiere Yui? (escribe en japonés)', qjp: 'ゆい は 何|なに が 欲しい です か 。', accept: ['かわいいもの', 'かわいい もの', 'かわいい物', 'かわいい'], why: '「かわいいものがいい！」: algo tierno.', ev: 11 },
@@ -504,7 +504,7 @@ export default [
     questions: [
       { t: 'mc', q: '¿Por qué Yui no sabía qué hacer?', qjp: 'ゆい は どうして こまって=こまる いました=いる か 。', opts: ['Había olvidado su paraguas', 'Había perdido el tren', 'No encontraba la estación'], a: 0, why: '「かさをわすれました」 y llovía muy fuerte.', ev: [1, 2] },
       { t: 'mc', q: '¿Qué hizo la señora?', opts: ['Le prestó su paraguas', 'La llevó en auto', 'Le compró un paraguas'], a: 0, why: '「このかさ、どうぞ」: le ofreció su propio paraguas.', ev: 3 },
-      { t: 'tf', q: 'La señora vivía lejos de la estación.', qjp: 'おばあさん の うち は えき から 遠い=遠い です か 。', a: false, why: '「うちはすぐそこだから」 y su casa era 「えきのとなり」: al lado.', ev: [5, 6] },
+      { t: 'tf', q: 'La señora vivía lejos de la estación.', qjp: 'おばあさん の うち は えき から 遠い=遠い です 。', a: false, why: '「うちはすぐそこだから」 y su casa era 「えきのとなり」: al lado.', ev: [5, 6] },
       { t: 'mc', q: '¿Por qué no había nadie en la casa al día siguiente?', opts: ['La señora estaba en el hospital', 'La señora se había mudado', 'Yui fue a la casa equivocada'], a: 0, why: 'El vecino dice 「先週、びょういんに入りましたよ」.', ev: 10 },
       { t: 'text', q: '¿Qué llevó Yui además del paraguas? (escribe en katakana)', qjp: 'ゆい は かさ と 何|なに を 持って=持つ 行きました=行く か 。', accept: ['ケーキ'], why: '「かさとケーキを持って」.', ev: 8 },
       { t: 'tf', q: 'Después de eso, Yui no volvió a ver a la señora.', a: false, why: '「ときどきおばあさんに会いに行きます」: la visita a veces.', ev: 16 },
@@ -534,7 +534,7 @@ export default [
     ]],
     questions: [
       { t: 'mc', q: '¿Cuándo es la fiesta?', qjp: 'パーティー は いつ です か 。', opts: ['El sábado 7 de junio', 'El domingo 8 de junio', 'El sábado 5 de junio'], a: 0, why: '「来週の土曜日、六月七日」: 七日 (なのか) = día 7. El día 5 (五日) es el plazo para responder.', ev: [1, 2] },
-      { t: 'tf', q: 'La fiesta termina más o menos a las ocho.', qjp: 'パーティー は 八 時 ごろ まで です か 。', a: true, why: '「四時から八時ごろまで」: ごろ = alrededor de (hora aproximada).', ev: 4 },
+      { t: 'tf', q: 'La fiesta termina más o menos a las ocho.', qjp: 'パーティー は 八 時 ごろ まで です 。', a: true, why: '「四時から八時ごろまで」: ごろ = alrededor de (hora aproximada).', ev: 4 },
       { t: 'mc', q: '¿Cuántos amigos vienen a la fiesta?', qjp: 'ともだち は 何人|なんにん=にん 来ます=来る か 。', opts: ['Seis', 'Cuatro', 'Ocho'], a: 0, why: '「ともだちが六人来ます」: 六人 = ろくにん.', ev: 5 },
       { t: 'mc', q: '¿Dónde y a qué hora se juntan Ken y Ana?', qjp: 'ケン さん と アナ さん は 何|なん=なん 時 に どこ で 会います=会う か 。', opts: ['A las 3:30, frente a la tienda por departamentos', 'A las 4:00, en la casa de Ken', 'A las 3:30, dentro de la estación'], a: 0, why: '「三時半にデパートの前で会いましょう」. La fiesta empieza a las cuatro y la casa queda a diez minutos.', ev: 10 },
       { t: 'tf', q: 'La casa de Ken queda lejos de la estación.', a: false, why: '「駅から歩いて十分ぐらいです」: a unos diez minutos a pie.', ev: 8 },
@@ -565,7 +565,7 @@ export default [
     questions: [
       { t: 'mc', q: '¿Qué ciudad es más grande?', qjp: 'サンティアゴ と 東京 と どちら が 大きい です か 。', opts: ['Tokio', 'Santiago', 'Son del mismo tamaño'], a: 0, why: '「東京はサンティアゴより大きくて」: A は B より 〜 = A es más 〜 que B.', ev: 2 },
       { t: 'mc', q: '¿Por qué los trenes de Tokio son pesados en la mañana?', qjp: 'どうして 朝 の 電車 は 大変 です か 。', opts: ['Porque hay mucha gente', 'Porque son lentos', 'Porque son caros'], a: 0, why: '「朝は人が多くて大変です」: 〜くて también puede dar la causa.', ev: 4 },
-      { t: 'tf', q: 'En Chile, agosto es verano.', qjp: 'チリ で は 八 月 は 夏 です か 。', a: false, why: 'En Japón agosto es verano, 「でも、チリでは冬です」: las estaciones están al revés.', ev: [6, 7] },
+      { t: 'tf', q: 'En Chile, agosto es verano.', qjp: 'チリ で は 八 月 は 夏 です 。', a: false, why: 'En Japón agosto es verano, 「でも、チリでは冬です」: las estaciones están al revés.', ev: [6, 7] },
       { t: 'tf', q: 'Según Ana, el verano de Santiago es más caluroso que el de Tokio.', a: false, why: '「東京の夏はサンティアゴの夏より暑いです」: es al revés. Además, en Santiago las noches son frescas.', ev: [8, 9] },
       { t: 'mc', q: '¿Qué estación de Tokio le gusta más a Ana?', qjp: 'アナ さん は 東京 の どの 季節 が 一番 好き です か 。', opts: ['El otoño', 'El verano', 'El invierno'], a: 0, why: '「東京の秋がいちばん好きです」: いちばん = el más.', ev: 10 },
       { t: 'text', q: '¿De qué color se ponen las hojas en noviembre? (escribe en japonés)', qjp: '十一|じゅういち=十 月 ごろ 、 木 の 葉 は 何|なに 色 に なります=なる か 。', accept: ['あか', '赤', 'あかい', '赤い', 'あかく', '赤く'], why: '「木の葉が赤くなります」: 赤い → 赤く なる = volverse rojo.', ev: 11 },
@@ -594,9 +594,9 @@ export default [
     questions: [
       { t: 'mc', q: '¿Qué hizo Yui después de desayunar?', qjp: 'ゆい さん は 朝ごはん を 食べた=食べる 後 で 、 何|なに を しました=する か 。', opts: ['Paseó con el perro por el parque', 'Fue al cine con Ken', 'Hizo la tarea'], a: 0, why: '「朝ごはんを食べた後で、犬と公園を散歩した」: Verbo-た 後で = después de….', ev: 2 },
       { t: 'mc', q: '¿Qué hacían los niños en el parque?', qjp: '公園 で 子ども は 何|なに を して=する いました=いる か 。', opts: ['Jugaban y corrían', 'Cantaban y bailaban', 'Leían y dibujaban'], a: 0, why: '「遊んだり走ったりしていた」: 〜たり〜たり = cosas como….', ev: 3 },
-      { t: 'tf', q: 'A Yui le gustó mucho la película.', qjp: 'ゆい さん は 映画 が 面白かった=おもしろい です か 。', a: false, why: 'Ken dijo que estuvo entretenida, 「でも、わたしはあまりおもしろくなかった」: あまり + negativo = no mucho.', ev: [7, 8] },
+      { t: 'tf', q: 'A Yui le gustó mucho la película.', qjp: 'ゆい さん は 映画 が とても 面白かった=おもしろい です 。', a: false, why: 'Ken dijo que estuvo entretenida, 「でも、わたしはあまりおもしろくなかった」: あまり + negativo = no mucho.', ev: [7, 8] },
       { t: 'text', q: '¿Qué comieron después de la película? (escribe en katakana)', qjp: '映画 の 後 で 、 何|なに を 食べました=食べる か 。', accept: ['ラーメン'], why: '「二人でラーメンを食べた」.', ev: 9 },
-      { t: 'tf', q: 'Yui ya terminó toda la tarea.', qjp: 'ゆい さん は もう 宿題 を 全部 しました=する か 。', a: false, why: '「漢字のしゅくだいはまだ終わっていない」: まだ〜ていない = todavía no….', ev: 11 },
+      { t: 'tf', q: 'Yui ya terminó toda la tarea.', qjp: 'ゆい さん は もう 宿題 を 全部 しました=する 。', a: false, why: '「漢字のしゅくだいはまだ終わっていない」: まだ〜ていない = todavía no….', ev: 11 },
     ],
   },
   {
@@ -620,7 +620,7 @@ export default [
     ]],
     questions: [
       { t: 'mc', q: '¿Dónde está la sala nueva?', qjp: '新しい 教室 は どこ です か 。', opts: ['En el tercer piso, la de más a la derecha', 'En el tercer piso, la de más a la izquierda', 'En el primer piso, al lado de la escalera'], a: 0, why: '「三階のいちばん右の部屋です」: 三階 (さんがい) = tercer piso; いちばん右 = la de más a la derecha.', ev: 2 },
-      { t: 'tf', q: 'En la sala se pueden tomar bebidas.', qjp: '教室 で 飲み物 を 飲んで=飲む も いい です か 。', a: true, why: '「飲み物は飲んでもいいです」. Lo que no se puede es comer: 「食べないでください」.', ev: [4, 5] },
+      { t: 'tf', q: 'En la sala se pueden tomar bebidas.', qjp: '教室 で 飲み物 を 飲んで=飲む も いい です 。', a: true, why: '「飲み物は飲んでもいいです」. Lo que no se puede es comer: 「食べないでください」.', ev: [4, 5] },
       { t: 'tf', q: 'Se puede hablar fuerte en el pasillo porque no hay otras clases.', a: false, why: '「となりの教室でも授業がありますから、…大きい声で話さないでください」: 〜ないでください = por favor, no….', ev: 6 },
       { t: 'mc', q: '¿Qué hay que hacer antes de irse?', qjp: '帰る 前 に 何|なに を しなければなりません=する か 。', opts: ['Cerrar las ventanas y apagar la luz', 'Limpiar la sala', 'Entregar la tarea'], a: 0, why: '「まどを閉めて、電気を消してください」. La tarea se entrega antes de la clase, no al irse.', ev: 7 },
       { t: 'mc', q: '¿Qué tiene que hacer quien falta a clases?', qjp: '授業 を 休む 人 は 何|なに を しなければなりません=する か 。', opts: ['Llamar a la escuela antes de las nueve', 'Escribirle una carta al profesor', 'Dar la prueba de kanji el lunes'], a: 0, why: '「朝九時までに学校に電話をしなければなりません」: 〜なければなりません = tener que….', ev: 10 },
@@ -736,7 +736,7 @@ export default [
     ]],
     questions: [
       { t: 'mc', q: '¿Qué le regalaron sus papás a Yui?', qjp: '両親 は ゆい さん に 何|なに を くれました=くれる か 。', opts: ['Un reloj blanco', 'Dos libros', 'Diez flores'], a: 0, why: '「両親はわたしに新しいとけいをくれました」 y 「白くて、とてもきれいなとけいです」. くれる = alguien me da a mí.', ev: [1, 2] },
-      { t: 'tf', q: 'Yui recibió dos libros de su hermano mayor.', qjp: 'ゆい さん は お兄さん から 本 を 二冊|にさつ=冊 もらいました=もらう か 。', a: true, why: '「兄から本を二冊もらいました」: Persona から もらう = recibir de…. Ella dice 兄 porque es su propio hermano.', ev: 3 },
+      { t: 'tf', q: 'Yui recibió dos libros de su hermano mayor.', qjp: 'ゆい さん は お兄さん から 本 を 二冊|にさつ=冊 もらいました=もらう 。', a: true, why: '「兄から本を二冊もらいました」: Persona から もらう = recibir de…. Ella dice 兄 porque es su propio hermano.', ev: 3 },
       { t: 'mc', q: '¿Qué trajo Ana?', qjp: 'アナ さん は 何|なに を 持って=持つ 来ました=来る か 。', opts: ['Una torta que hizo ella misma', 'Diez flores amarillas', 'Un libro de guitarra'], a: 0, why: '「自分で作ったケーキを持って来ました」: 自分で作った modifica a ケーキ. Las flores fueron de Ken.', ev: [6, 7] },
       { t: 'tf', q: 'El cumpleaños de Ken ya pasó.', a: false, why: '「ケンの誕生日は来月の三日です」: es el día 3 del próximo mes.', ev: 10 },
       { t: 'text', q: '¿Qué le quiere regalar Yui a Ken? (escribe en japonés)', qjp: 'ゆい さん は ケン さん に 何|なに を あげたい=あげる です か 。', accept: ['ギターのほん', 'ギターの本', 'ギター の 本', 'ほん', '本'], why: '「ギターの本がいいと思います」: a Ken le gusta tocar guitarra. あげる = dar a otro.', ev: [11, 12] },
