@@ -176,7 +176,7 @@ function fromAuthored(s) {
       return { kind: 'pick', jpText: s.jp, bad: s.bad, fix: s.fix, es: s.es, why: rich(s.why), after: spoken(s.fix) };
     // Responder una pregunta en japonés con palabras propias; pat = estructura con la que debe terminar
     case 'answer':
-      return { kind: 'write', prompt: `<div class="qlabel">💬 ${t('q.answer')}</div><div class="qjp">${jp(s.jp, { cls: 'mid' })} ${audioBtn(s.jp)}</div>`,
+      return { kind: 'write', prompt: `<div class="qlabel">💬 ${t('q.answer')}</div>${s.q ? `<div class="qes small">${rich(s.q)}</div>` : ''}<div class="qjp">${jp(s.jp, { cls: 'mid' })} ${audioBtn(s.jp)}</div>`,
         say: spoken(s.jp), pat: s.pat, targets: s.a, jpText: s.a[0], why: rich(s.why) };
   }
   return null;
