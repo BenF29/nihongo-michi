@@ -85,7 +85,7 @@ export function renderReading(root, id) {
         <button class="icon" id="lpPrev" aria-label="Oración anterior">⏮</button>
         <button class="play big" id="lpPlay" aria-label="Reproducir">▶</button>
         <button class="icon" id="lpNext" aria-label="Oración siguiente">⏭</button>
-        <button class="icon" id="lpRep" aria-label="Repetir oración">🔁</button>
+        <button class="icon" id="lpRep" aria-label="Volver al principio" title="Volver al principio">🔁</button>
         <label class="sw"><input type="checkbox" id="lpSlow"> 🐢 Lento</label>
       </div>
       <div class="lp-prog"><div class="meter"><i style="width:0"></i></div><span id="lpN">Oración 1 de ${sents.length}</span></div>
@@ -151,7 +151,7 @@ export function renderReading(root, id) {
   $('#lpPlay', root)?.addEventListener('click', ev => ev.currentTarget.textContent === '⏸' ? pause() : playFrom(idx));
   $('#lpPrev', root)?.addEventListener('click', () => playFrom(idx - 1));
   $('#lpNext', root)?.addEventListener('click', () => playFrom(idx + 1));
-  $('#lpRep', root)?.addEventListener('click', () => playFrom(idx, true));
+  $('#lpRep', root)?.addEventListener('click', () => playFrom(0));   // todo el audio desde la primera oración
   async function playEv(ev) { run++; for (const g of [].concat(ev ?? [])) { const el = sentEls[g]; if (el) await speak(el.querySelector('.sp-say').dataset.say, rate(), readingVoice(r.id)); } }
 
   let playing = false;
