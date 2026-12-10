@@ -9,7 +9,7 @@ import { LESSONS, LESSON_INDEX, UNITS } from './data/curriculum.js';
 import { STEPS } from './data/lessons/index.js';
 import { KANA, splitKana } from './data/kana.js';
 import { KANJI } from './data/kanji.js';
-import { ENTRIES, lookup, tokenize, toRomaji, normRomaji, toHira, isKana, sayWord, tokSay, voiceOf, checkAnswer, toKanaInput, textReading, strictKana, answerForms, answerDiff, masuForm } from './dict.js';
+import { ENTRIES, lookup, tokenize, toRomaji, normRomaji, toHira, isKana, sayWord, tokSay, voiceOf, checkAnswer, checkFree, toKanaInput, textReading, answerDiff, masuForm } from './dict.js';
 import * as S from './state.js';
 import READINGS from './data/readings.js';
 import { speak, stopSpeaking } from './tts.js';
@@ -177,7 +177,7 @@ function fromAuthored(s) {
     // Responder una pregunta en japonés con palabras propias; pat = estructura con la que debe terminar
     case 'answer':
       return { kind: 'write', prompt: `<div class="qlabel">💬 ${t('q.answer')}</div>${s.q ? `<div class="qes small">${rich(s.q)}</div>` : ''}<div class="qjp">${jp(s.jp, { cls: 'mid' })} ${audioBtn(s.jp)}</div>`,
-        say: spoken(s.jp), pat: s.pat, targets: s.a, jpText: s.a[0], why: rich(s.why) };
+        say: spoken(s.jp), pat: s.pat, ask: s.jp, targets: s.a, jpText: s.a[0], why: rich(s.why) };
   }
   return null;
 }
@@ -473,7 +473,7 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
     if (it.srs && first) S.gradeWord(it.srs, ok);
     foot.className = 'pfoot ' + (ok ? 'ok' : 'bad');
     fb.innerHTML = `<div class="fb-t">${ok ? '✓ ' + t('p.ok') : '✗ ' + t('p.bad')}</div>
-      ${!ok && correctHtml ? `<div class="fb-a">Respuesta correcta: ${correctHtml}</div>` : ''}
+      ${!ok && correctHtml ? `<div class="fb-a">${it.pat ? 'Una respuesta posible' : 'Respuesta correcta'}: ${correctHtml}</div>` : ''}
       ${note ? `<div class="fb-n">${note}</div>` : ''}
       ${it.why ? `<div class="fb-w">${it.why}</div>` : ''}`;
     setBtn('next', 'p.next'); btn.disabled = false; btn.classList.remove('hide');
@@ -758,15 +758,16 @@ const RENDER = {
     return {
       check() {
         if (inner) return inner.check();
-        // Respuesta libre: basta con que termine en la estructura pedida y tenga algo antes
-        // Cada final se normaliza solo: en toda la frase, el い de いいえ、いません se leería como el de えい (= ええ)
-        const r = it.pat ? (() => { const raw = toKanaInput(inp.value); const ends = new Set([...raw].map((_, i) => strictKana(raw.slice(i)))); return [].concat(it.pat).some(pt => [...answerForms(pt)].some(f => ends.has(f))) && 'exact'; })()
-          : checkAnswer(inp.value, it.targets);
+        // Respuesta libre: termina en la estructura pedida, con palabras reales y sin contradecir el sí/no
+        const free = it.pat && checkFree(inp.value, it.pat, it.ask, it.targets);
+        const r = free ? free.ok : checkAnswer(inp.value, it.targets);
         inp.disabled = true; inp.classList.add(r ? 'good' : 'badl');
         const reading = textReading(tokenize(it.jpText));
         const correct = `${jp(it.jpText)}${/[\u4e00-\u9faf]/.test(it.jpText) ? ` <span class="muted" lang="ja">(${esc(reading)})</span>` : ''}`;
+        const romaji = /[a-z]/i.test(inp.value) ? `En japonés: <span lang="ja">${esc(toKanaInput(inp.value.trim()))}</span>` : '';
         return { ok: !!r, correct,
-          note: !r ? diffHtml(answerDiff(inp.value, it.targets)) : /[a-z]/i.test(inp.value) ? `En japonés: <span lang="ja">${esc(toKanaInput(inp.value.trim()))}</span>` : '' };
+          note: !r ? (free?.note ? esc(free.note) : diffHtml(answerDiff(inp.value, it.targets)))
+            : [romaji, free && !checkAnswer(inp.value, it.targets) ? `Tu respuesta vale. Otra posible: ${correct}` : ''].filter(Boolean).join('<br>') };
       },
     };
   },

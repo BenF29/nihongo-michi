@@ -5,7 +5,7 @@
 // - ninguna forma conjugada (買います, 食べて…) aparece antes de la lección que enseña cómo se forma
 // - cobertura de vocabulario de cada lectura en el punto del camino indicado por `after`
 
-import { ENTRIES, lookup, tokenize, isPunct, inflectionLabel, masuForm, formTaughtIn, checkAnswer, answerDiff, spoken, sayWord } from '../js/dict.js';
+import { ENTRIES, lookup, tokenize, isPunct, inflectionLabel, masuForm, formTaughtIn, checkAnswer, checkFree, answerDiff, spoken, sayWord } from '../js/dict.js';
 import { KANJI_ALT } from '../js/data/kanji_alt.js';
 import { UNITS, LESSONS, LESSON_INDEX, FORM_TAUGHT } from '../js/data/curriculum.js';
 import { KANJI } from '../js/data/kanji.js';
@@ -42,6 +42,15 @@ console.assert(['こうひい', 'コーヒー', 'koohii'].every(v => checkAnswer
   const want = ['わたし[＿]がくせいです|Te faltó «は».', 'わたしわ[か]くせいです|Revisa el dakuten (゛゜): «か» debería ser «が».', 'きっ[て]|«て» debería ser «ぷ».',
     'が[＿]こう|Te faltó la «っ» pequeña.', null, null, null];
   console.assert(got.join('\n') === want.join('\n'), 'answerDiff:\n' + got.join('\n'));
+}
+// respuesta libre: el sí/no debe calzar con el resto, y todo deben ser palabras reales
+{
+  const yn = ['行く', '行かない=行く'], q = '明日 、 学校 に 行く ？', f = v => checkFree(v, yn, q).ok;
+  console.assert(f('うん、行く') && f('ううん、いかない。') && !f('うん、行かない') && !f('ううん、行く') && !f('ぬぽぴ、行く')
+    && checkFree('いいえ、チリじんです', 'じん です', 'あなた は にほん じん です か 。').ok
+    && !checkFree('いいえ、にほんじんです', 'じん です', 'あなた は にほん じん です か 。').ok
+    && checkFree('watashi no namae wa benhamin desu', 'です', 'なまえ は なん です か 。').ok
+    && checkFree('はい、食べましょう', '食べましょう=食べる', '一緒に 昼ごはん を 食べませんか=食べる 。').ok, 'checkFree');
 }
 // las palabras que pasaron de kana a kanji conservan su audio (se pronuncian desde el kana)
 console.assert(spoken('面白くない=おもしろい です') === 'おもしろくないです' && sayWord(lookup('時計')) === 'とけい', 'audio de palabras con id en kana');
@@ -111,8 +120,11 @@ function checkStep(where, s) {
       if (s.jp && s.bad && !tokenize(s.jp).some(t => t.surface === s.bad)) err(where, `"bad" «${s.bad}» no es un token de jp`);
       break;
     case 'answer':
-      need('jp', 'pat', 'a');
+      need('q', 'jp', 'pat', 'a');
       if (s.a && !Array.isArray(s.a)) err(where, '"a" debe ser una lista de respuestas modelo');
+      // el corrector de respuesta libre debe aceptar cada respuesta modelo, con kanji y en kana
+      else if (s.pat) for (const a of s.a) for (const v of [tokenize(a).map(t => t.surface).join(''), tokenize(a).map(t => t.reading || t.surface).join('')])
+        if (!checkFree(v, s.pat, s.jp, s.a).ok) err(where, `el corrector rechaza la respuesta modelo «${v}»: ${checkFree(v, s.pat, s.jp, s.a).note || 'no calza con pat'}`);
       break;
     case 'part': need('title'); break;
     case 'words': case 'kana': case 'kanji': case 'kanaquiz': case 'auto': break;

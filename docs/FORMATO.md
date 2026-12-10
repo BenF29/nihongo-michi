@@ -127,10 +127,15 @@ Una lección típica (15–20 min, en tramos de ~5).
 // Encontrar el error: bad = la palabra que está mal (tal como aparece en jp); fix = la oración corregida
 { t: 'error', jp: 'わたし は 水 を 飲むます=飲む 。', bad: '飲むます', fix: 'わたし は 水 を 飲みます=飲む 。', es: 'Yo bebo agua.', why: '…' }
 
-// Responder en japonés con palabras propias. Se acepta cualquier respuesta que termine en pat
-// (texto o lista); a = respuestas modelo (la primera se muestra si falla). La pregunta no muestra traducción.
-// pat debe ser el final obligado de la respuesta (verbo + partícula clave); nada puede ir después.
-{ t: 'answer', jp: '毎日 なに を 飲みます=飲む か 。', pat: 'を 飲みます=飲む', a: ['コーヒー を 飲みます=飲む 。'], why: '…' }
+// Responder en japonés con palabras propias. q (obligatorio) dice QUÉ tipo de respuesta se espera
+// sin traducir la pregunta ni regalar la forma que se practica: «Di una bebida, con el verbo.»,
+// «Responde sí o no, con el verbo (no basta con はい o いいえ).».
+// Se acepta la respuesta si: termina en pat (texto o lista), todo lo escrito son palabras del diccionario
+// (o katakana: nombres y préstamos), y el sí/no no contradice el resto (はい + negativo, いいえ + repetir la pregunta).
+// pat es el final obligado (verbo + partícula clave); en preguntas abiertas lista todos los verbos que calzan
+// (を する, を 見る, を 読む…), para no rechazar respuestas válidas. a = respuestas modelo: el validador
+// comprueba que el corrector las acepta.
+{ t: 'answer', q: 'Di una bebida, con el verbo.', jp: '毎日 なに を 飲みます=飲む か 。', pat: 'を 飲みます=飲む', a: ['コーヒー を 飲みます=飲む 。'], why: '…' }
 ```
 
 Reglas para que las preguntas midan gramática y no se resuelvan descartando:

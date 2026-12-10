@@ -320,6 +320,78 @@ export function checkAnswer(input, texts) {
 }
 export const answerMatches = (input, texts) => !!checkAnswer(input, texts);
 
+// ───── Respuesta libre (paso 'answer') ─────
+// Formas en kana que puede tomar una palabra: base y conjugaciones de nivel N5
+const A_ROW = { う: 'わ', く: 'か', ぐ: 'が', す: 'さ', つ: 'た', ぬ: 'な', ぶ: 'ば', む: 'ま', る: 'ら' };
+const TE = { う: 'って', つ: 'って', る: 'って', む: 'んで', ぶ: 'んで', ぬ: 'んで', く: 'いて', ぐ: 'いで', す: 'して' };
+function kanaForms(e) {
+  const r = e.r;
+  if (e.pos === 'adj-i') {
+    const s = r === 'いい' ? 'よ' : r.slice(0, -1);
+    return [r, ...['く', 'くない', 'かった', 'くなかった', 'くて', 'くなくて'].map(x => s + x)];
+  }
+  let i, a, te;
+  if (e.pos === 'v1') i = a = r.slice(0, -1), te = i + 'て';
+  else if (e.pos === 'v5' && I_ROW[r.at(-1)]) {
+    const s = r.slice(0, -1), u = r.at(-1);
+    i = s + I_ROW[u]; a = r === 'ある' ? '' : s + A_ROW[u]; te = s + (r.endsWith('いく') ? 'って' : TE[u]);
+  } else if (e.pos === 'v3' && r.endsWith('する')) i = a = r.slice(0, -2) + 'し', te = i + 'て';
+  else if (e.pos === 'v3' && r.endsWith('くる')) i = r.slice(0, -2) + 'き', a = r.slice(0, -2) + 'こ', te = i + 'て';
+  else return [r];
+  const ta = te.replace(/て$/, 'た').replace(/で$/, 'だ');
+  return [r, i, te, ta, ta + 'り',
+    ...['ます', 'ません', 'ました', 'ませんでした', 'ましょう', 'ませんか', 'たい', 'たくない', 'たかった', 'たくなかった'].map(x => i + x),
+    ...(a ? ['ない', 'なかった', 'なくて', 'なくても', 'なければ', 'ないで'].map(x => a + x) : [])];
+}
+let WORDS = null;   // todas las formas (normalizadas) de las palabras del diccionario
+function knownWords() {
+  if (WORDS) return WORDS;
+  WORDS = new Set();
+  for (const e of Object.values(ENTRIES)) for (const k of kanaForms(e)) {
+    WORDS.add(strictKana(k));
+    for (const w of [e.w, ...(KANJI_ALT[e.id] || '').split(' ')].filter(Boolean)) {
+      const ks = e.w === '来る' ? '来' + k.slice(1) : kanjiSurface(k, e, w);
+      if (ks) WORDS.add(strictKana(ks));
+    }
+    if (e.pos === 'prt' && PRON[e.w]) WORDS.add(PRON[e.w]);
+  }
+  return WORDS;
+}
+// ¿Se puede partir s en palabras? Se aceptan también katakana (nombres, préstamos), cifras y puntuación.
+// Devuelve '' si se puede, o el trozo que no se reconoce.
+function unknownPart(s, extra) {
+  const W = knownWords(), ok = [true], n = s.length;
+  const free = /^([ァ-ヶー]+|[0-9０-９]+|[\s。、．，！？!?.,「」『』…・]+)$/;
+  for (let i = 0; i < n; i++) if (ok[i]) for (let j = i + 1; j <= Math.min(n, i + 12); j++) {
+    const span = s.slice(i, j), k = strictKana(span);
+    if (free.test(span) || W.has(k) || extra.has(k)) ok[j] = true;
+  }
+  if (ok[n]) return '';
+  let last = 0; for (let i = 0; i <= n; i++) if (ok[i]) last = i;
+  return s.slice(last).replace(/^[\s。、！？]+/, '').slice(0, 6);
+}
+const YES = /^(はい|うん|ええ)/, NO = /^(いいえ|ううん|いや)/;
+const NEG = /ない|なかった|ません|じゃ|だめ|いけ/;
+// shortcut: «いいえ + repetir la pregunta» solo se detecta si se repite tal cual su final; ampliar si aparecen casos
+export function checkFree(input, pat, question, models = []) {
+  // romaji que no forma palabras conocidas = nombre o préstamo: se pasa a katakana
+  const raw = input.replace(/[a-zA-Z'\-]+/g, m => { const h = romajiToHira(m); return unknownPart(h, new Set()) ? toKata(h) : h; });
+  const forms = new Set([].concat(pat).flatMap(p => [...answerForms(p)]));
+  const cuts = [...Array(raw.length).keys()].filter(i => forms.has(strictKana(raw.slice(i))));
+  if (!cuts.length) return { ok: false };
+  // toda la respuesta debe ser palabras: las del diccionario y las de la pregunta, el patrón y las respuestas modelo
+  const extra = new Set([question, ...[].concat(pat), ...models].flatMap(t => tokenize(t).flatMap(tk => [...answerForms(tk.raw)])));
+  const bad = unknownPart(raw, extra);
+  if (bad) return { ok: false, note: `No reconozco «${bad}» como palabra.` };
+  const q = tokenize(question).filter(t => !t.punct && t.surface !== 'か');
+  if (NEG.test(q.map(t => t.surface).join(''))) return { ok: true };   // preguntas negativas (〜ませんか): はい/いいえ se usan al revés
+  const a = clean(raw), rest = strictKana(a.replace(YES, '').replace(NO, ''));
+  if (YES.test(a) && NEG.test(a)) return { ok: false, note: `Empiezas diciendo que sí (${a.match(YES)[0]}), pero lo que sigue está en negativo.` };
+  const qForms = answerForms(q.map(t => t.raw).join(' '));
+  if (NO.test(a) && rest && [...qForms].some(f => f.endsWith(rest))) return { ok: false, note: `Empiezas diciendo que no (${a.match(NO)[0]}), pero lo que sigue está en afirmativo.` };
+  return { ok: true };
+}
+
 // Error pequeño: qué parte de lo escrito no calzó con la forma aceptada más parecida.
 // → { segs: [[texto, malo]], tips: [frases] }, o null si coincide o si el error es grande
 const SMALL = 'ぁぃぅぇぉっゃゅょ';
