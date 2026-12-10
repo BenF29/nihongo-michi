@@ -30,7 +30,7 @@ console.assert(['買う', '食べる', '来る', 'する', '帰る'].map(w => ma
 for (const id of Object.keys(KANJI_ALT)) if (!ENTRIES[id]) err('kanji_alt', `no existe la entrada: ${id}`);
 console.assert(checkAnswer('その映画は面白くないです', 'その 映画 は おもしろくない=おもしろい です 。') === 'exact'
   && checkAnswer('分かりません', 'わかりません=わかる') === 'exact' && checkAnswer('食べます', 'たべます=食べる') === 'exact'
-  && !checkAnswer('面黒いです', 'おもしろい です'), 'kanji alternativo');
+  && !checkAnswer('面黒いです', 'おもしろい です') && checkAnswer('チリ人です', 'チリ じん です 。') === 'exact', 'kanji alternativo');
 // vocales largas: se aceptan sus grafías equivalentes, pero la duración cuenta
 console.assert(['こうひい', 'コーヒー', 'koohii'].every(v => checkAnswer(v, 'コーヒー') === 'exact')
   && !checkAnswer('こひ', 'コーヒー') && !checkAnswer('おばさん', 'おばあさん'), 'vocales largas');
